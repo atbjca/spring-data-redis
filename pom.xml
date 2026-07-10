@@ -3,9 +3,9 @@
 
 	<modelVersion>4.0.0</modelVersion>
 
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-redis</artifactId>
-	<version>3.5.14-SNAPSHOT</version>
+	<groupId>cn.bjca.footstone.bpring.data</groupId>
+	<artifactId>bjca-footstone-bpring-data-redis</artifactId>
+	<version>3.5.13-nes.patch.1-SNAPSHOT</version>
 
 	<name>Spring Data Redis</name>
 	<description>Spring Data module for Redis</description>
@@ -14,19 +14,25 @@
 	<parent>
 		<groupId>org.springframework.data.build</groupId>
 		<artifactId>spring-data-parent</artifactId>
-		<version>3.5.14-SNAPSHOT</version>
+		<version>3.5.13</version>
+		<relativePath/>
 	</parent>
 
 	<properties>
-		<springdata.keyvalue>3.5.14-SNAPSHOT</springdata.keyvalue>
-		<springdata.commons>3.5.14-SNAPSHOT</springdata.commons>
-		<beanutils>1.9.4</beanutils>
+		<!-- NES fork：data 线兄弟制品锚定 3.5.13-nes.patch.1（已在 ~/.m2 / 内网私服可解析） -->
+		<springdata.keyvalue>3.5.13-nes.patch.1-SNAPSHOT</springdata.keyvalue>
+		<springdata.commons>3.5.13-nes.patch.1-SNAPSHOT</springdata.commons>
+		<!-- NES fork：framework 线兄弟制品统一版本（spring-tx/oxm/aop/context-support 显式引用） -->
+		<bpring.framework>6.2.19-nes.patch.1-SNAPSHOT</bpring.framework>
+		<!-- CVE-2025-48734（8.8）：commons-beanutils 升级至修复版，详见 doc/CVE/CVE-2025-48734.md -->
+		<beanutils>1.11.0</beanutils>
 		<xstream>1.4.21</xstream>
 		<pool>2.11.1</pool>
 		<lettuce>6.6.0.RELEASE</lettuce>
 		<jedis>6.0.0</jedis>
 		<multithreadedtc>1.01</multithreadedtc>
-		<netty>4.1.121.Final</netty>
+		<!-- Netty 安全累积升级（4.1.121→4.1.135）：清零 35 项传递 CVE，详见 doc/CVE 与 VULNERABILITY_REPORT.md -->
+		<netty>4.1.135.Final</netty>
 		<java-module-name>spring.data.redis</java-module-name>
 	</properties>
 
@@ -66,29 +72,33 @@
 		<!-- Spring -->
 
 		<dependency>
-			<groupId>org.springframework.data</groupId>
-			<artifactId>spring-data-keyvalue</artifactId>
+			<groupId>cn.bjca.footstone.bpring.data</groupId>
+			<artifactId>bjca-footstone-bpring-data-keyvalue</artifactId>
 			<version>${springdata.keyvalue}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-tx</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-tx</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-oxm</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-oxm</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-aop</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-aop</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-context-support</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-context-support</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<!-- REDIS Drivers -->
@@ -468,4 +478,18 @@
 			<url>https://repo.spring.io/milestone</url>
 		</repository>
 	</repositories>
+
+	<!-- NES fork：制品发布至内网 Nexus 私服；URL 由 ~/.m2/settings.xml 的 profile 属性提供 -->
+	<distributionManagement>
+		<repository>
+			<id>releases</id>
+			<name>Nexus Release Repository</name>
+			<url>${nexusReleaseUrl}</url>
+		</repository>
+		<snapshotRepository>
+			<id>snapshots</id>
+			<name>Nexus Snapshot Repository</name>
+			<url>${nexusSnapshotUrl}</url>
+		</snapshotRepository>
+	</distributionManagement>
 </project>
