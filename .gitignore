@@ -16,3 +16,4 @@ out
 work
 *.rdb
 *.aof
+.claude/

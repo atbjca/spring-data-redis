@@ -1,0 +1,84 @@
+# =============================================================================
+# Spring Data Redis 2.7.x BJCA/NES 维护分支 — 构建快捷命令（Maven）
+# =============================================================================
+# 说明：上游 `Makefile` 保留原样（从 GitHub 源码编译 Redis + 启动本机拓扑）。
+# 本 `Makefile.nes` 承载 NES 场景的构建/发布/安全/podman 拓扑命令，避免与上游
+# 目标（test/clean 等）冲突。调用方式：
+#   make -f Makefile.nes <target>
+#
+# 编译产物字节码目标为 Java 8，工具链要求 Java 8（sdkman: 8.0.482-kona）：
+#   export JAVA_HOME=~/.sdkman/candidates/java/8.0.482-kona
+# 私服依赖解析与发布配置（mirror、nexus profile 属性、releases/snapshots 凭证）
+# 由用户级 ~/.m2/settings.xml 提供（含内网 Nexus 镜像 192.168.131.36:8088）。
+# 集成测试拓扑由 podman 单容器复刻（ci/redis-topo.sh，仅用本地 redis:7 镜像，离线）。
+# =============================================================================
+.PHONY: help clean build test unit-test security install deploy redis-up redis-down integration-test sca
+
+SHELL := /bin/bash
+MVNW  := ./mvnw
+# 默认使用用户级 ~/.m2/settings.xml（含内网 Nexus 镜像）
+SETTINGS ?= -s $(HOME)/.m2/settings.xml
+# 离线优先：私服镜像已缓存依赖，-o 走本地仓库
+OFFLINE ?= -o
+
+help:
+	@echo ""
+	@echo "Spring Data Redis NES — 可用命令（make -f Makefile.nes <target>）:"
+	@echo "  make -f Makefile.nes clean             - 清理构建产物（target）"
+	@echo "  make -f Makefile.nes build             - 编译打包（跳过测试）"
+	@echo "  make -f Makefile.nes unit-test         - 运行单元测试（不需 Redis）"
+	@echo "  make -f Makefile.nes security          - CVE-2026-41719 排序注入安全回归"
+	@echo "  make -f Makefile.nes install           - 安装到本地 Maven 仓库（~/.m2），跳过测试"
+	@echo "  make -f Makefile.nes deploy            - 发布到 Nexus 私服 snapshot，跳过测试"
+	@echo "  make -f Makefile.nes redis-up          - 启动 podman 完整 Redis 拓扑（离线 redis:7）"
+	@echo "  make -f Makefile.nes redis-down        - 停止并删除拓扑容器"
+	@echo "  make -f Makefile.nes integration-test  - 起拓扑 → 全量 test → 落拓扑"
+	@echo "  make -f Makefile.nes sca               - 依赖 SCA 扫描（dependency-check，Java 17）"
+	@echo ""
+	@echo "提示: 构建前须 export JAVA_HOME=~/.sdkman/candidates/java/8.0.482-kona"
+	@echo ""
+
+# 清理构建产物
+clean:
+	$(MVNW) $(SETTINGS) $(OFFLINE) clean
+
+# 编译打包：跳过测试，用于日常编译验证
+build:
+	$(MVNW) $(SETTINGS) $(OFFLINE) -DskipTests clean package
+
+# 单元测试（不依赖 Redis 拓扑）；等价 make test 语义但显式命名以区分集成测试
+unit-test test:
+	$(MVNW) $(SETTINGS) $(OFFLINE) test
+
+# 仅运行 CVE-2026-41719 SpEL 排序注入安全回归用例
+security:
+	$(MVNW) $(SETTINGS) $(OFFLINE) -Dtest=RedisQueryEngineSortSecurityUnitTests test
+
+# 安装到本地仓库（跳过测试）
+install:
+	$(MVNW) $(SETTINGS) $(OFFLINE) -DskipTests clean install
+
+# 发布到 Nexus 私服 snapshot（跳过测试）；对外发布动作，须确认内网连通。
+# 注意：deploy 需向远程 Nexus 推送，不能带 -o（离线模式会被拒绝）；依赖解析仍走
+# ~/.m2/settings.xml 的内网 Nexus 镜像，快速且不触公网。
+deploy:
+	$(MVNW) $(SETTINGS) -DskipTests clean deploy
+
+# 启动 podman 完整 Redis 拓扑（standalone/replica/auth/sentinel/cluster，12 端口）
+redis-up:
+	./ci/redis-topo.sh up
+
+# 停止并删除拓扑容器
+redis-down:
+	./ci/redis-topo.sh down
+
+# 集成测试：起拓扑 → 全量 test → 落拓扑（无论测试成败都落拓扑）
+integration-test:
+	./ci/redis-topo.sh up
+	$(MVNW) $(SETTINGS) $(OFFLINE) test; rc=$$?; ./ci/redis-topo.sh down; exit $$rc
+
+# 依赖 SCA 扫描：dependency-check 需 Java 11+ 运行（与产物 Java 8 约束互不影响）
+sca:
+	JAVA_HOME=$(HOME)/.sdkman/candidates/java/17.0.17-amzn \
+	$(MVNW) $(SETTINGS) $(OFFLINE) -DskipTests dependency:copy-dependencies -DincludeScope=test -DoutputDirectory=/tmp/redis-sca-libs
+	@echo "依赖已收集至 /tmp/redis-sca-libs，请用 ~/dev/dependency-check 执行本地扫描（详见 doc/QUICK_START.md）"

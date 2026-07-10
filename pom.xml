@@ -3,25 +3,34 @@
 
 	<modelVersion>4.0.0</modelVersion>
 
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-redis</artifactId>
-	<version>2.7.19-SNAPSHOT</version>
+	<!-- NES fork 去特征化坐标：groupId/artifactId/version 均已重命名（详见 doc/GAV_MAPPING.md） -->
+	<groupId>cn.bjca.footstone.bpring.data</groupId>
+	<artifactId>bjca-footstone-bpring-data-redis</artifactId>
+	<version>2.7.18-nes.patch.1-SNAPSHOT</version>
 
 	<name>Spring Data Redis</name>
 	<description>Spring Data module for Redis</description>
 	<url>https://spring.io/projects/spring-data-redis</url>
 
+	<!-- parent 方案 A：保留官方 spring-data-parent 坐标，锚定已发布正式版 2.7.18（不 fork spring-data-build）；
+	     relativePath 置空强制从仓库解析 -->
 	<parent>
 		<groupId>org.springframework.data.build</groupId>
 		<artifactId>spring-data-parent</artifactId>
-		<version>2.7.19-SNAPSHOT</version>
+		<version>2.7.18</version>
+		<relativePath/>
 	</parent>
 
 	<properties>
-		<springdata.keyvalue>2.7.19-SNAPSHOT</springdata.keyvalue>
+		<!-- keyvalue 依赖已换为 NES fork 坐标，版本锚定 2.7.18-nes.patch.1 -->
+		<springdata.keyvalue>2.7.18-nes.patch.1-SNAPSHOT</springdata.keyvalue>
+		<!-- Spring Framework NES fork 版本（tx/oxm/aop/context-support 显式声明用），与 keyvalue fork 对齐 -->
+		<bpring.framework>5.3.39-nes.patch.1-SNAPSHOT</bpring.framework>
 		<awaitility>4.0.2</awaitility>
 		<jta>1.1</jta>
-		<beanutils>1.9.4</beanutils>
+		<!-- NES 安全升级：commons-beanutils 1.9.4 → 1.11.0，修复 CVE-2025-48734（BeanIntrospector 访问控制，CWE-284）。
+		     详见 doc/CVE/CVE-2025-48734.md -->
+		<beanutils>1.11.0</beanutils>
 		<xstream>1.4.20</xstream>
 		<mockito>4.11.0</mockito>
 		<pool>2.11.1</pool>
@@ -56,34 +65,55 @@
 		</dependencies>
 	</dependencyManagement>
 
+	<!-- 内网 Nexus 私服发布目标；URL 由 ~/.m2/settings.xml 的 bjca profile 属性提供，凭证 id 对齐 releases/snapshots server。
+	     外网 repo.spring.io 仓库由 ~/.m2/settings.xml 的 mirrorOf=* 全量拦截，故保留不删（与兄弟 fork keyvalue 做法一致）。 -->
+	<distributionManagement>
+		<repository>
+			<id>releases</id>
+			<name>Nexus Release Repository</name>
+			<url>${nexusReleaseUrl}</url>
+		</repository>
+		<snapshotRepository>
+			<id>snapshots</id>
+			<name>Nexus Snapshot Repository</name>
+			<url>${nexusSnapshotUrl}</url>
+		</snapshotRepository>
+	</distributionManagement>
+
 	<dependencies>
 
 		<!-- Spring -->
 
+		<!-- Spring 家族依赖统一换 NES fork 坐标，杜绝官方 org.springframework* 运行时制品 -->
+
 		<dependency>
-			<groupId>org.springframework.data</groupId>
-			<artifactId>spring-data-keyvalue</artifactId>
+			<groupId>cn.bjca.footstone.bpring.data</groupId>
+			<artifactId>bjca-footstone-bpring-data-keyvalue</artifactId>
 			<version>${springdata.keyvalue}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-tx</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-tx</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-oxm</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-oxm</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-aop</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-aop</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-context-support</artifactId>
+			<groupId>cn.bjca.footstone.bpring</groupId>
+			<artifactId>bjca-footstone-bpring-context-support</artifactId>
+			<version>${bpring.framework}</version>
 		</dependency>
 
 		<!-- REDIS Drivers -->
