@@ -60,35 +60,51 @@ class ApplicationConfig {
 }
 ----
 
-=== Maven configuration
+=== NES RELEASE
 
-Add the Maven dependency:
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.springframework.data</groupId>
-  <artifactId>spring-data-redis</artifactId>
-  <version>${version}</version>
-</dependency>
-----
-
-If you'd rather like the latest snapshots of the upcoming major version, use our Maven snapshot repository and declare the appropriate dependency version.
+The BJCA-maintained NES release is available from the internal Nexus RELEASE
+repository:
 
 [source,xml]
 ----
-<dependency>
-  <groupId>org.springframework.data</groupId>
-  <artifactId>spring-data-redis</artifactId>
-  <version>${version}-SNAPSHOT</version>
-</dependency>
-
 <repository>
-  <id>spring-snapshot</id>
-  <name>Spring Snapshot Repository</name>
-  <url>https://repo.spring.io/snapshot</url>
+  <id>releases</id>
+  <url>http://192.168.131.36:8088/repository/releases</url>
 </repository>
 ----
+
+Add the RELEASE dependency:
+
+[source,xml]
+----
+<dependency>
+  <groupId>cn.bjca.footstone.bpring.data</groupId>
+  <artifactId>bjca-footstone-bpring-data-redis</artifactId>
+  <version>3.5.13-nes.patch.1</version>
+</dependency>
+----
+
+This artifact requires the published Data KeyValue and Data Commons
+`3.5.13-nes.patch.1` RELEASEs and Spring Framework `6.2.19-nes.patch.1`.
+Java packages, the `spring.data.redis` automatic module name, and the Java 17
+baseline remain unchanged. There are no publication exclusions.
+
+The release reuses the committed targeted and integration validation because
+the release-only diff contains no production or test source change. Before a
+coordinator-controlled deploy, run the serialized incremental local install:
+
+[source,bash]
+----
+JAVA_HOME=/Users/anan/.sdkman/candidates/java/17.0.17-amzn \
+JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 \
+MAVEN_OPTS='-Xmx4g -Dfile.encoding=UTF-8' \
+./mvnw -Pbjca -DskipTests -Dmaven.test.skip=true install
+----
+
+Then inventory all local publication assets, scan every generated POM for
+internal SNAPSHOT versions, and run an offline RELEASE-only consumer check.
+Deployment remains a single coordinating-session action after Nexus absence
+has been proved.
 
 == Getting Help
 

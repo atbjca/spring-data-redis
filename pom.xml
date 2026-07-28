@@ -5,7 +5,7 @@
 
 	<groupId>cn.bjca.footstone.bpring.data</groupId>
 	<artifactId>bjca-footstone-bpring-data-redis</artifactId>
-	<version>3.5.13-nes.patch.1-SNAPSHOT</version>
+	<version>3.5.13-nes.patch.1</version>
 
 	<name>Spring Data Redis</name>
 	<description>Spring Data module for Redis</description>
@@ -19,11 +19,11 @@
 	</parent>
 
 	<properties>
-		<!-- NES fork：data 线兄弟制品锚定 3.5.13-nes.patch.1（已在 ~/.m2 / 内网私服可解析） -->
-		<springdata.keyvalue>3.5.13-nes.patch.1-SNAPSHOT</springdata.keyvalue>
-		<springdata.commons>3.5.13-nes.patch.1-SNAPSHOT</springdata.commons>
+		<!-- NES fork：data 线兄弟制品锚定已发布的 3.5.13-nes.patch.1 RELEASE -->
+		<springdata.keyvalue>3.5.13-nes.patch.1</springdata.keyvalue>
+		<springdata.commons>3.5.13-nes.patch.1</springdata.commons>
 		<!-- NES fork：framework 线兄弟制品统一版本（spring-tx/oxm/aop/context-support 显式引用） -->
-		<bpring.framework>6.2.19-nes.patch.1-SNAPSHOT</bpring.framework>
+		<bpring.framework>6.2.19-nes.patch.1</bpring.framework>
 		<!-- CVE-2025-48734（8.8）：commons-beanutils 升级至修复版，详见 doc/CVE/CVE-2025-48734.md -->
 		<beanutils>1.11.0</beanutils>
 		<xstream>1.4.21</xstream>

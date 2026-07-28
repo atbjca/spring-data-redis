@@ -25,11 +25,11 @@ Spring Data Redis 官方 `3.5.x` 版本线**仍在维护**（非 EOL），但企
 
 | 组件 | 版本 |
 |------|------|
-| 本项目 | `bjca-footstone-bpring-data-redis:3.5.13-nes.patch.1-SNAPSHOT` |
+| 本项目 | `bjca-footstone-bpring-data-redis:3.5.13-nes.patch.1` |
 | Parent | `org.springframework.data.build:spring-data-parent:3.5.13`（官方正式版） |
-| spring-data-keyvalue (fork) | `3.5.13-nes.patch.1-SNAPSHOT` |
-| spring-data-commons (fork，传递) | `3.5.13-nes.patch.1-SNAPSHOT` |
-| Spring Framework (fork) | `6.2.19-nes.patch.1-SNAPSHOT` |
+| spring-data-keyvalue (fork) | `3.5.13-nes.patch.1` |
+| spring-data-commons (fork，传递) | `3.5.13-nes.patch.1` |
+| Spring Framework (fork) | `6.2.19-nes.patch.1` |
 | Java | **17**（Corretto `17.0.17-amzn`；Spring 6.2 基线） |
 | Maven | 项目自带 `mvnw`（Maven 3.9.x） |
 | jedis | 6.0.0（第三方，optional，保持上游） |

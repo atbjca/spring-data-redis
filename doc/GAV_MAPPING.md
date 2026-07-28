@@ -8,7 +8,7 @@
 |------|-------------|------------|
 | groupId | `org.springframework.data` | `cn.bjca.footstone.bpring.data` |
 | artifactId | `spring-data-redis` | `bjca-footstone-bpring-data-redis` |
-| version | `3.5.14-SNAPSHOT` | `3.5.13-nes.patch.1-SNAPSHOT` |
+| version | `3.5.14-SNAPSHOT` | `3.5.13-nes.patch.1` |
 | Automatic-Module-Name | `spring.data.redis` | `spring.data.redis`（不变） |
 
 ## Parent
@@ -25,13 +25,13 @@
 
 | 依赖 | 原坐标 | NES fork 坐标 | 作用域 |
 |------|--------|--------------|--------|
-| spring-data-keyvalue | `org.springframework.data:spring-data-keyvalue` | `cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-keyvalue:3.5.13-nes.patch.1-SNAPSHOT` | compile |
-| spring-tx | `org.springframework:spring-tx` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-tx:6.2.19-nes.patch.1-SNAPSHOT` | compile |
-| spring-oxm | `org.springframework:spring-oxm` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-oxm:6.2.19-nes.patch.1-SNAPSHOT` | compile |
-| spring-aop | `org.springframework:spring-aop` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-aop:6.2.19-nes.patch.1-SNAPSHOT` | compile |
-| spring-context-support | `org.springframework:spring-context-support` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-context-support:6.2.19-nes.patch.1-SNAPSHOT` | compile |
+| spring-data-keyvalue | `org.springframework.data:spring-data-keyvalue` | `cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-keyvalue:3.5.13-nes.patch.1` | compile |
+| spring-tx | `org.springframework:spring-tx` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-tx:6.2.19-nes.patch.1` | compile |
+| spring-oxm | `org.springframework:spring-oxm` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-oxm:6.2.19-nes.patch.1` | compile |
+| spring-aop | `org.springframework:spring-aop` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-aop:6.2.19-nes.patch.1` | compile |
+| spring-context-support | `org.springframework:spring-context-support` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-context-support:6.2.19-nes.patch.1` | compile |
 
-> 原 `pom.xml` 中 `spring-tx` / `spring-oxm` / `spring-aop` / `spring-context-support` 未显式声明版本（由官方父 POM 传递管理）。改 fork 坐标后版本不再由官方父 POM 覆盖，故显式指定 `6.2.19-nes.patch.1-SNAPSHOT`，用属性 `${bpring.framework}` 统一管理；keyvalue / commons fork 版本由 `${springdata.keyvalue}` / `${springdata.commons}` 管理为 `3.5.13-nes.patch.1-SNAPSHOT`。
+> 原 `pom.xml` 中 `spring-tx` / `spring-oxm` / `spring-aop` / `spring-context-support` 未显式声明版本（由官方父 POM 传递管理）。改 fork 坐标后版本不再由官方父 POM 覆盖，故显式指定 RELEASE `6.2.19-nes.patch.1`，用属性 `${bpring.framework}` 统一管理；keyvalue / commons fork 版本由 `${springdata.keyvalue}` / `${springdata.commons}` 管理为 RELEASE `3.5.13-nes.patch.1`。
 >
 > 传递依赖 `spring-data-commons` / `spring-context` / `spring-core` / `spring-beans` / `spring-expression` / `spring-jcl` 由上述 fork 统一带入。`dependency:tree` 核验：compile 作用域**零官方 `org.springframework*` 运行时制品**。
 
@@ -54,7 +54,20 @@
 
 ## 版本命名规则
 
-`X.Y.Z-nes.patch.N-SNAPSHOT`：
+`X.Y.Z-nes.patch.N`：
 - `X.Y.Z` 锚定上游最后正式发布号（本项目 `3.5.13`）
 - `nes.patch.N` 为 NES 补丁序号
 - data 线各 fork（redis / keyvalue / commons）版本号保持一致（`3.5.13-nes.patch.1`）；framework 线为 `6.2.19-nes.patch.1`
+
+## RELEASE publication
+
+| 项 | 值 |
+|----|----|
+| Nexus RELEASE | `http://192.168.131.36:8088/repository/releases` |
+| 主 GAV | `cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-redis:3.5.13-nes.patch.1` |
+| Packaging | `jar` |
+| 静态预期资产 | POM、主 JAR、sources JAR；完整集以本地 install 为准 |
+| 发布排除项 | 无 |
+
+部署前由协调主会话串行执行无 `clean` 的增量 install，扫描所有生成 POM 的内部
+SNAPSHOT，并运行 RELEASE-only consumer。Nexus 目标版本完全不存在时才允许一次部署。

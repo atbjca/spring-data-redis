@@ -6,7 +6,7 @@
 
 - **基线**：Spring Data Redis 3.5.13 / Spring Framework 6.2.19 / Java 17
 - **分支**：`3.5.x-bjca-patch`
-- **发布坐标**：`cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-redis:3.5.13-nes.patch.1-SNAPSHOT`
+- **发布坐标**：`cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-redis:3.5.13-nes.patch.1`
 
 ## 二、与官方版本的差异
 
@@ -80,7 +80,7 @@ Spring Data Redis **不自实现排序比较器**，排序链路 `RedisQueryEngi
 # 本项目基线 Java 17，环境已就绪，无需切换工具链
 make -f Makefile.nes unit-test         # 单元测试（不需 Redis）
 make -f Makefile.nes install           # 本地安装
-make -f Makefile.nes deploy            # 发布私服 snapshot
+make -f Makefile.nes deploy            # 开发期发布；正式 RELEASE 由协调主会话控制
 make -f Makefile.nes security          # CVE-2026-41719 安全回归
 make -f Makefile.nes redis-up          # 启动 podman 完整 Redis 拓扑（离线）
 make -f Makefile.nes integration-test  # 起拓扑 → 全量 test → 落拓扑
@@ -104,11 +104,20 @@ make -f Makefile.nes redis-down        # 落拓扑
 
 本项目 compile 依赖 NES fork 制品，构建前须确保私服/`~/.m2` 已部署：
 
-- `bjca-footstone-bpring-data-keyvalue` / `bjca-footstone-bpring-data-commons:3.5.13-nes.patch.1-SNAPSHOT`
-- `bjca-footstone-bpring-context` / `-tx` / `-oxm` / `-aop` / `-context-support:6.2.19-nes.patch.1-SNAPSHOT`
+- `bjca-footstone-bpring-data-keyvalue` / `bjca-footstone-bpring-data-commons:3.5.13-nes.patch.1`
+- `bjca-footstone-bpring-context` / `-tx` / `-oxm` / `-aop` / `-context-support:6.2.19-nes.patch.1`
 - parent `spring-data-parent:3.5.13`（官方正式版）
 
 缺失时构建明确失败，不回退官方坐标（保证去特征化完整性）。
+
+### RELEASE 发布门禁
+
+开发阶段的定向安全、驱动兼容和 Sentinel 集成验证可在 release-only diff 无源码
+变化时复用，不重复执行 `make build` / `make test`。正式部署前仍须由协调主会话
+串行执行无 `clean` 的 `./mvnw -Pbjca -DskipTests -Dmaven.test.skip=true install`，
+盘点本地 publication、扫描所有生成 POM 的内部 SNAPSHOT，并运行 RELEASE-only
+consumer。发布目标为 `http://192.168.131.36:8088/repository/releases`，无排除项；
+Nexus 目标资产存在时禁止部署。
 
 ## 七、漏洞状态总览
 
