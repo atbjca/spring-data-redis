@@ -31,62 +31,21 @@ TBD - created by archiving change nes-patch-2026. Update Purpose after archive.
 
 ### Requirement: 版本号规范化
 
-版本号 MUST 遵循 `X.Y.Z-nes.patch.N-SNAPSHOT` 格式，并与 data 线其他 NES fork（`spring-data-commons` / `spring-data-keyvalue`）版本号保持一致，锚定在上游最后正式发布号 `3.5.13`（而非当前上游快照号 `3.5.14`）。
+版本号 MUST 遵循 `X.Y.Z-nes.patch.N` RELEASE 格式，并与 Data Commons / KeyValue `3.5.13-nes.patch.1` 对齐。
 
-#### Scenario: 版本格式
-
+#### Scenario: RELEASE 版本格式
 - **WHEN** 检查 `pom.xml` 的 `version`
-- **THEN** 版本号为 `3.5.13-nes.patch.1-SNAPSHOT`
+- **THEN** 版本号为 `3.5.13-nes.patch.1`
 
 ### Requirement: 依赖坐标联动
 
-本项目的运行时依赖中，凡属 NES fork 家族的坐标 MUST 同步替换为 fork 坐标，避免同时引入官方坐标与 NES 坐标的重复制品。第三方库（非 Spring 家族）坐标 MUST 保持上游不变。
+本项目运行时的 NES 家族依赖 MUST 全部使用已发布并经 Nexus 验证的 RELEASE 坐标，不得混入内部 SNAPSHOT。第三方库坐标与已批准安全版本保持不变。
 
-替换后的 Spring 家族依赖坐标如下：
-
-| 依赖 | 原坐标 | NES fork 坐标 | 作用域 |
-|------|--------|--------------|--------|
-| spring-data-keyvalue | `org.springframework.data:spring-data-keyvalue:${springdata.keyvalue}` | `cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-keyvalue:3.5.13-nes.patch.1-SNAPSHOT` | compile |
-| spring-tx | `org.springframework:spring-tx` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-tx:6.2.19-nes.patch.1-SNAPSHOT` | compile |
-| spring-oxm | `org.springframework:spring-oxm` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-oxm:6.2.19-nes.patch.1-SNAPSHOT` | compile |
-| spring-aop | `org.springframework:spring-aop` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-aop:6.2.19-nes.patch.1-SNAPSHOT` | compile |
-| spring-context-support | `org.springframework:spring-context-support` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-context-support:6.2.19-nes.patch.1-SNAPSHOT` | compile |
-
-> `spring-data-commons` 经 `spring-data-keyvalue` 传递，其坐标由 keyvalue fork 决定；本项目属性 `${springdata.commons}` 若被父 POM / keyvalue 引用，MUST 对齐 `3.5.13-nes.patch.1-SNAPSHOT`。
-
-第三方库 MUST 保持上游坐标不变：
-
-| 依赖 | 坐标 | 作用域 |
-|------|------|--------|
-| jedis | `redis.clients:jedis:6.0.0` | optional |
-| lettuce-core | `io.lettuce:lettuce-core:6.6.0.RELEASE` | optional |
-| netty-* | `io.netty:*:4.1.121.Final`（经 lettuce 传递，版本视 cve-remediation 定） | compile / test |
-| jackson-databind / jackson-core / jsr310 | `com.fasterxml.jackson.*:2.19.4` | optional |
-| commons-beanutils | `commons-beanutils:commons-beanutils:1.9.4`（版本视 CVE-2025-48734 应对定） | optional |
-| commons-pool2 | `org.apache.commons:commons-pool2:2.11.1` | optional |
-| reactor-core | `io.projectreactor:reactor-core` | optional |
-| micrometer-* | `io.micrometer:*` | optional |
-| kotlin-* / kotlinx-* | `org.jetbrains.kotlin*` | optional |
-| xstream | `com.thoughtworks.xstream:xstream:1.4.21` | test |
-
-> framework 依赖版本 `6.2.19-nes.patch.1-SNAPSHOT` 已在本地 `~/.m2/repository/cn/bjca/footstone/bpring/` 核实可解析。原 `pom.xml` 中 `spring-tx` / `spring-oxm` / `spring-aop` / `spring-context-support` 未显式声明版本（由父 POM 传递管理）；改 fork 坐标后 MUST 显式声明版本（建议用属性 `${bpring.framework}` 统一管理）。
-
-#### Scenario: NES 家族依赖替换
-
-- **WHEN** 检查发布 POM 的 `<dependencies>`
-- **THEN** `spring-data-keyvalue` / `spring-tx` / `spring-oxm` / `spring-aop` / `spring-context-support` 均指向 `cn.bjca.footstone.bpring*` 坐标并带显式 fork 版本
-- **AND** 运行时（compile）作用域 MUST NOT 出现 `org.springframework*` 官方坐标
-
-#### Scenario: 第三方依赖保持原样
-
-- **WHEN** 检查 `jedis` / `lettuce` / `jackson-*` / `commons-*` / `netty` / `micrometer` / `kotlin` / `xstream` 等第三方依赖坐标
-- **THEN** GroupId / ArtifactId 保持上游官方值不变
-
-#### Scenario: 依赖树无官方 Spring 双份制品
-
-- **WHEN** 执行 `./mvnw -s settings.xml dependency:tree`
-- **THEN** compile 作用域的 Spring 家族制品 MUST 全部为 fork 坐标
-- **AND** MUST NOT 同时出现官方 `org.springframework*` 与 fork 坐标的双份运行时制品
+#### Scenario: NES 家族 RELEASE 依赖
+- **WHEN** 检查项目和生成 POM
+- **THEN** Data KeyValue / Commons 使用 `3.5.13-nes.patch.1`
+- **AND** Spring Framework 依赖使用 `6.2.19-nes.patch.1`
+- **AND** 内部 `cn.bjca.footstone` 依赖版本不以 `-SNAPSHOT` 结尾
 
 ### Requirement: Parent 引用处理
 
@@ -117,15 +76,10 @@ parent MUST 保留原坐标 `org.springframework.data.build:spring-data-parent`�
 
 ### Requirement: 构建依赖顺序约束
 
-由于本项目 compile 依赖 `bjca-footstone-bpring-data-keyvalue`，并经其传递依赖 commons / framework fork，构建前 MUST 确保这些兄弟 fork 制品已先行构建并部署至本地 `~/.m2` 或内网私服，否则依赖无法解析。
+本项目构建前 MUST 确保 Framework `6.2.19-nes.patch.1`、Data Commons / KeyValue `3.5.13-nes.patch.1` 已达到 `nexus-verified` 或更高状态。
 
-#### Scenario: 兄弟 fork 制品缺失时的构建
-
-- **WHEN** 本地 `~/.m2` 与内网私服均无 `bjca-footstone-bpring-data-keyvalue:3.5.13-nes.patch.1-SNAPSHOT` 或其传递的 commons / framework fork
-- **THEN** 构建 MUST 明确失败并提示先构建对应 fork（不得回退到官方坐标）
-
-#### Scenario: 前置制品已就绪
-
-- **WHEN** 构建前核验 `~/.m2`
-- **THEN** MUST 确认 `bjca-footstone-bpring-data-keyvalue` / `bjca-footstone-bpring-data-commons:3.5.13-nes.patch.1-SNAPSHOT`、`bjca-footstone-bpring-tx/oxm/aop/context-support:6.2.19-nes.patch.1-SNAPSHOT`、`spring-data-parent:3.5.13` 均可解析
+#### Scenario: RELEASE 前置制品已就绪
+- **WHEN** Redis RELEASE 准备开始
+- **THEN** 三个上游均可从 Nexus RELEASE 解析
+- **AND** 缺失时构建明确失败，不回退官方或 SNAPSHOT 坐标
 
