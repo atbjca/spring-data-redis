@@ -64,6 +64,26 @@ class ApplicationConfig {
 
 === Maven configuration
 
+For the NES-maintained RELEASE, use the internal Nexus releases repository and coordinate:
+
+[source,xml]
+----
+<dependency>
+  <groupId>cn.bjca.footstone.bpring.data</groupId>
+  <artifactId>bjca-footstone-bpring-data-redis</artifactId>
+  <version>2.7.18-nes.patch.1</version>
+</dependency>
+----
+
+This release requires the verified internal RELEASE artifacts Spring Data KeyValue and Commons
+`2.7.18-nes.patch.1` and Spring Framework `5.3.39-nes.patch.1`. It has no explicit publication
+exclusions. Before the single coordinator-controlled deployment, generate the local artifact with
+the incremental command documented in `doc/QUICK_START.md`, scan its generated POM for internal
+SNAPSHOT references, run a minimal consumer check, and verify the complete target GAV set is absent
+from Nexus RELEASE.
+
+The following coordinates describe the upstream project and are retained for upstream users.
+
 Add the Maven dependency:
 
 [source,xml]

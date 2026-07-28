@@ -6,7 +6,7 @@
 	<!-- NES fork 去特征化坐标：groupId/artifactId/version 均已重命名（详见 doc/GAV_MAPPING.md） -->
 	<groupId>cn.bjca.footstone.bpring.data</groupId>
 	<artifactId>bjca-footstone-bpring-data-redis</artifactId>
-	<version>2.7.18-nes.patch.1-SNAPSHOT</version>
+	<version>2.7.18-nes.patch.1</version>
 
 	<name>Spring Data Redis</name>
 	<description>Spring Data module for Redis</description>
@@ -23,9 +23,9 @@
 
 	<properties>
 		<!-- keyvalue 依赖已换为 NES fork 坐标，版本锚定 2.7.18-nes.patch.1 -->
-		<springdata.keyvalue>2.7.18-nes.patch.1-SNAPSHOT</springdata.keyvalue>
+		<springdata.keyvalue>2.7.18-nes.patch.1</springdata.keyvalue>
 		<!-- Spring Framework NES fork 版本（tx/oxm/aop/context-support 显式声明用），与 keyvalue fork 对齐 -->
-		<bpring.framework>5.3.39-nes.patch.1-SNAPSHOT</bpring.framework>
+		<bpring.framework>5.3.39-nes.patch.1</bpring.framework>
 		<awaitility>4.0.2</awaitility>
 		<jta>1.1</jta>
 		<!-- NES 安全升级：commons-beanutils 1.9.4 → 1.11.0，修复 CVE-2025-48734（BeanIntrospector 访问控制，CWE-284）。

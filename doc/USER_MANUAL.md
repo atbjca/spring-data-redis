@@ -6,7 +6,7 @@
 
 - **基线**：Spring Data Redis 2.7.18 / Spring Framework 5.3.39 / Java 8
 - **分支**：`2.7.x-bjca-patch`
-- **发布坐标**：`cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-redis:2.7.18-nes.patch.1-SNAPSHOT`
+- **发布坐标**：`cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-redis:2.7.18-nes.patch.1`
 
 ## 二、与官方版本的差异
 
@@ -60,8 +60,8 @@ Spring Data Redis **不自实现排序比较器**，排序链路 `RedisQueryEngi
 ```bash
 export JAVA_HOME=~/.sdkman/candidates/java/8.0.482-kona
 make -f Makefile.nes unit-test         # 单元测试（不需 Redis）
-make -f Makefile.nes install           # 本地安装
-make -f Makefile.nes deploy            # 发布私服 snapshot
+./mvnw -s "$HOME/.m2/settings.xml" -Pbjca -DskipTests install  # RELEASE 增量本地安装，不 clean
+make -f Makefile.nes deploy            # 仅协调主会话发布私服 RELEASE
 make -f Makefile.nes security          # CVE-2026-41719 安全回归
 make -f Makefile.nes redis-up          # 启动 podman 完整 Redis 拓扑（离线）
 make -f Makefile.nes integration-test  # 起拓扑 → 全量 test → 落拓扑
@@ -85,10 +85,12 @@ make -f Makefile.nes redis-down        # 落拓扑
 
 本项目 compile 依赖 NES fork 制品，构建前须确保私服/`~/.m2` 已部署：
 
-- `bjca-footstone-bpring-data-keyvalue` / `bjca-footstone-bpring-data-commons:2.7.18-nes.patch.1-SNAPSHOT`
-- `bjca-footstone-bpring-context` / `-tx` / `-oxm` / `-aop` / `-context-support:5.3.39-nes.patch.1-SNAPSHOT`
+- `bjca-footstone-bpring-data-keyvalue` / `bjca-footstone-bpring-data-commons:2.7.18-nes.patch.1`
+- `bjca-footstone-bpring-context` / `-tx` / `-oxm` / `-aop` / `-context-support:5.3.39-nes.patch.1`
 
 缺失时构建明确失败，不回退官方坐标（保证去特征化完整性）。
+
+部署前必须以本地 install 产生的 POM 为准扫描内部 SNAPSHOT，运行最小 consumer 验证，并确认完整目标 GAV 在 Nexus RELEASE 中不存在。本版本无显式发布排除项；Nexus 验证完成前不创建 Git 标签。
 
 ## 七、漏洞状态总览
 

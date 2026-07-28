@@ -8,7 +8,7 @@
 |------|-------------|------------|
 | groupId | `org.springframework.data` | `cn.bjca.footstone.bpring.data` |
 | artifactId | `spring-data-redis` | `bjca-footstone-bpring-data-redis` |
-| version | `2.7.19-SNAPSHOT` | `2.7.18-nes.patch.1-SNAPSHOT` |
+| version | `2.7.19-SNAPSHOT` | `2.7.18-nes.patch.1` |
 | Automatic-Module-Name | `spring.data.redis` | `spring.data.redis`（不变） |
 
 ## Parent
@@ -25,13 +25,13 @@
 
 | 依赖 | 原坐标 | NES fork 坐标 | 作用域 |
 |------|--------|--------------|--------|
-| spring-data-keyvalue | `org.springframework.data:spring-data-keyvalue` | `cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-keyvalue:2.7.18-nes.patch.1-SNAPSHOT` | compile |
-| spring-tx | `org.springframework:spring-tx` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-tx:5.3.39-nes.patch.1-SNAPSHOT` | compile |
-| spring-oxm | `org.springframework:spring-oxm` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-oxm:5.3.39-nes.patch.1-SNAPSHOT` | compile |
-| spring-aop | `org.springframework:spring-aop` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-aop:5.3.39-nes.patch.1-SNAPSHOT` | compile |
-| spring-context-support | `org.springframework:spring-context-support` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-context-support:5.3.39-nes.patch.1-SNAPSHOT` | compile |
+| spring-data-keyvalue | `org.springframework.data:spring-data-keyvalue` | `cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-keyvalue:2.7.18-nes.patch.1` | compile |
+| spring-tx | `org.springframework:spring-tx` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-tx:5.3.39-nes.patch.1` | compile |
+| spring-oxm | `org.springframework:spring-oxm` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-oxm:5.3.39-nes.patch.1` | compile |
+| spring-aop | `org.springframework:spring-aop` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-aop:5.3.39-nes.patch.1` | compile |
+| spring-context-support | `org.springframework:spring-context-support` | `cn.bjca.footstone.bpring:bjca-footstone-bpring-context-support:5.3.39-nes.patch.1` | compile |
 
-> 传递依赖 `spring-data-commons` / `spring-context` / `spring-core` / `spring-beans` / `spring-expression` / `spring-jcl` 由上述 keyvalue fork 与 tx/context-support fork 统一带入 fork 坐标 `cn.bjca.footstone.bpring(.data):*:{2.7.18|5.3.39}-nes.patch.1-SNAPSHOT`。`dependency:tree` 核验：compile 作用域**零官方 `org.springframework*` 运行时制品**。
+> 传递依赖 `spring-data-commons` / `spring-context` / `spring-core` / `spring-beans` / `spring-expression` / `spring-jcl` 由上述 keyvalue fork 与 tx/context-support fork 统一带入 fork RELEASE 坐标 `cn.bjca.footstone.bpring(.data):*:{2.7.18|5.3.39}-nes.patch.1`。`dependency:tree` 核验：compile 作用域**零官方 `org.springframework*` 运行时制品**。
 
 ## 第三方依赖（保持上游，不去特征化）
 
@@ -51,7 +51,14 @@
 
 ## 版本命名规则
 
-`X.Y.Z-nes.patch.N-SNAPSHOT`：
+`X.Y.Z-nes.patch.N`：
 - `X.Y.Z` 锚定上游最后正式发布号（本项目 `2.7.18`）
 - `nes.patch.N` 为 NES 补丁序号
 - data 线各 fork（redis / keyvalue / commons）版本号保持一致；framework 线为 `5.3.39-nes.patch.1`
+
+## RELEASE 发布门禁
+
+- 静态可确认的目标制品为 `cn.bjca.footstone.bpring.data:bjca-footstone-bpring-data-redis:jar:2.7.18-nes.patch.1`；完整发布集以本地 install 的实际输出为准。
+- 增量本地安装：`./mvnw -s "$HOME/.m2/settings.xml" -Pbjca -DskipTests install`，不执行 `clean` 或重复测试。
+- 部署前扫描所有生成 POM 中的内部 SNAPSHOT，运行最小 consumer 验证，并检查完整 GAV 集在 Nexus RELEASE 中不存在。
+- 本版本无显式发布排除项；只有协调主会话可以执行唯一一次部署。

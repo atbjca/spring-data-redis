@@ -24,11 +24,11 @@ Spring Data Redis 官方 `2.7.x` 版本线已 EOL，不再提供开源安全补�
 
 | 组件 | 版本 |
 |------|------|
-| 本项目 | `bjca-footstone-bpring-data-redis:2.7.18-nes.patch.1-SNAPSHOT` |
+| 本项目 | `bjca-footstone-bpring-data-redis:2.7.18-nes.patch.1` |
 | Parent | `org.springframework.data.build:spring-data-parent:2.7.18` |
-| spring-data-keyvalue (fork) | `2.7.18-nes.patch.1-SNAPSHOT` |
-| spring-data-commons (fork，传递) | `2.7.18-nes.patch.1-SNAPSHOT` |
-| Spring Framework (fork) | `5.3.39-nes.patch.1-SNAPSHOT` |
+| spring-data-keyvalue (fork) | `2.7.18-nes.patch.1` |
+| spring-data-commons (fork，传递) | `2.7.18-nes.patch.1` |
+| Spring Framework (fork) | `5.3.39-nes.patch.1` |
 | Java | 8（`8.0.482-kona`；产物兼容 Java 8） |
 | Maven | 3.6.3（项目自带 `mvnw`） |
 | jedis | 3.8.0（第三方，optional，保持上游） |

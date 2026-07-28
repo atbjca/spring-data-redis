@@ -29,7 +29,7 @@ help:
 	@echo "  make -f Makefile.nes unit-test         - 运行单元测试（不需 Redis）"
 	@echo "  make -f Makefile.nes security          - CVE-2026-41719 排序注入安全回归"
 	@echo "  make -f Makefile.nes install           - 安装到本地 Maven 仓库（~/.m2），跳过测试"
-	@echo "  make -f Makefile.nes deploy            - 发布到 Nexus 私服 snapshot，跳过测试"
+	@echo "  make -f Makefile.nes deploy            - 发布到 Nexus 私服 RELEASE，跳过测试"
 	@echo "  make -f Makefile.nes redis-up          - 启动 podman 完整 Redis 拓扑（离线 redis:7）"
 	@echo "  make -f Makefile.nes redis-down        - 停止并删除拓扑容器"
 	@echo "  make -f Makefile.nes integration-test  - 起拓扑 → 全量 test → 落拓扑"
@@ -58,7 +58,7 @@ security:
 install:
 	$(MVNW) $(SETTINGS) $(OFFLINE) -DskipTests clean install
 
-# 发布到 Nexus 私服 snapshot（跳过测试）；对外发布动作，须确认内网连通。
+# 发布到 Nexus 私服 RELEASE（跳过测试）；对外发布动作，须确认内网连通。
 # 注意：deploy 需向远程 Nexus 推送，不能带 -o（离线模式会被拒绝）；依赖解析仍走
 # ~/.m2/settings.xml 的内网 Nexus 镜像，快速且不触公网。
 deploy:
